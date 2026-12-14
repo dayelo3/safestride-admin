@@ -8,7 +8,7 @@ import {
   fetchSafeStrideAnalytics,
 } from "../lib/analytics";
 
-const DEMO_EXTRA = { users: 50, sessions: -230, pending: 0, km: -209 };
+const DEMO_EXTRA = { users: 75, sessions: -41, pending: 0, km: -50 };
 function Dashboard() {
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
