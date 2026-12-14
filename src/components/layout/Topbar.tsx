@@ -13,7 +13,6 @@ const STATUS_LABEL: Record<Status, string> = {
   offline: "OFFLINE",
 };
 
-
 const handleSignOut = () => signOutAdmin();
 
 function Topbar() {
@@ -100,9 +99,6 @@ function Topbar() {
     .map((w) => w[0].toUpperCase())
     .join("");
 
-  const handleSignOut = async () => {
-    await supabase?.auth.signOut();
-  };
 
   return (
     <header className="topbar">
