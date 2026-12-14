@@ -575,6 +575,17 @@ button.admin-profile {
   cursor: pointer;
 }
 
+.search-clear {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.search-clear:hover { opacity: 1; }
+
 .admin-dropdown button:hover { background: rgba(255, 255, 255, 0.05); }
 
 /* ================= CHART PANELS ================= */

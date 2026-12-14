@@ -1,11 +1,10 @@
 import {
   LayoutDashboard,
-  
-
- 
   LogOut,
+  ScrollText,
   ShieldCheck,
 } from "lucide-react";
+import { supabase } from "../../lib/supabaseClient";
 
 type SidebarProps = {
   activePage: string;
@@ -13,6 +12,10 @@ type SidebarProps = {
 };
 
 function Sidebar({ activePage, setActivePage }: SidebarProps) {
+  const handleSignOut = async () => {
+    await supabase?.auth.signOut(); // AuthGate shows the login again
+  };
+
   return (
     <aside className="sidebar">
       {/* LOGO */}
@@ -35,34 +38,18 @@ function Sidebar({ activePage, setActivePage }: SidebarProps) {
             <span>Dashboard Overview</span>
           </button>
 
-          {/* <button
-            className={activePage === "routes" ? "active" : ""}
-            onClick={() => setActivePage("routes")}
+          <button
+            className={activePage === "audit" ? "active" : ""}
+            onClick={() => setActivePage("audit")}
           >
-            <MapIcon size={17} />
-            <span>Routes Map</span>
-          </button> */}
-
-          {/* <button
-            className={activePage === "users" ? "active" : ""}
-            onClick={() => setActivePage("users")}
-          >
-            <UserRound size={18} />
-            <span>User Management</span>
-          </button> */}
-
-          {/* <button
-            className={activePage === "settings" ? "active" : ""}
-            onClick={() => setActivePage("settings")}
-          >
-            <Settings size={18} />
-            <span>System Settings</span>
-          </button> */}
+            <ScrollText size={17} />
+            <span>Audit Logs</span>
+          </button>
         </nav>
       </div>
 
       {/* SIGN OUT */}
-      <button className="sign-out">
+      <button className="sign-out" onClick={handleSignOut}>
         <LogOut size={17} />
         <span>Sign Out</span>
       </button>

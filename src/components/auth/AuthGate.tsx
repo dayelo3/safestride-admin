@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "../../lib/supabaseClient";
 
 type AuthGateProps = {
@@ -43,6 +43,7 @@ function AuthGate({ children }: AuthGateProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const allowedRef = useRef(false);
 
   // Is the current session an admin?
   const verifyAdmin = async (): Promise<boolean> => {
@@ -67,11 +68,23 @@ function AuthGate({ children }: AuthGateProps) {
 
     if (!supabase) return;
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") setAllowed(false);
+      if (event === "SIGNED_OUT") {
+        // only wipe the form when an admin who was logged in signs out
+        if (allowedRef.current) {
+          setEmail("");
+          setPassword("");
+          setMessage(null);
+        }
+        setAllowed(false);
+      }
     });
     return () => listener.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    allowedRef.current = allowed;
+  }, [allowed]);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,6 +114,8 @@ function AuthGate({ children }: AuthGateProps) {
       setMessage("This account does not have admin access.");
       return;
     }
+    await supabase.rpc("log_auth_event", { p_action: "admin_signed_in" });
+    setPassword("");
     setAllowed(true);
   };
 

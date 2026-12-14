@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import ReviewMarksMap from "./ReviewMarksMap";
+import { useSearch } from "../../lib/SearchContext";
 
 type PendingReview = {
   id: string;
@@ -46,6 +47,7 @@ function PendingReviews({ onDecided }: PendingReviewsProps) {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const { query } = useSearch();
 
   // Ignore answers that arrive after the admin switched tabs
   const requestRef = useRef(0);
@@ -139,6 +141,22 @@ function PendingReviews({ onDecided }: PendingReviewsProps) {
     onDecided?.();
   };
 
+  // Every word typed must match somewhere in the row (id, ratings, or date)
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+  const visible =
+    terms.length === 0
+      ? reviews
+      : reviews.filter((r) => {
+          const date = r.created_at
+            ? new Date(r.created_at).toLocaleDateString()
+            : "";
+          const haystack = `${r.id} safety ${r.safety_rating ?? ""} clean ${
+            r.cleanliness_rating ?? ""
+          } terrain ${r.terrain_rating ?? ""} ${date}`.toLowerCase();
+          return terms.every((t) => haystack.includes(t));
+        });
+
   const tabStyle = (active: boolean): React.CSSProperties => ({
     ...btnStyle,
     padding: "6px 12px",
@@ -189,7 +207,20 @@ function PendingReviews({ onDecided }: PendingReviewsProps) {
         </p>
       )}
 
-      {reviews.map((r) => (
+      {terms.length > 0 && reviews.length > 0 && visible.length === 0 && (
+        <p style={{ margin: 0, fontSize: "13px", color: "#71717a" }}>
+          No loaded reviews match "{query.trim()}".
+        </p>
+      )}
+
+      {terms.length > 0 && reviews.length < total && (
+        <p style={{ margin: "0 0 8px", fontSize: "12px", color: "#9ca3af" }}>
+          Searching the {reviews.length} reviews loaded so far. Use "Load more" to
+          search the rest.
+        </p>
+      )}
+
+      {visible.map((r) => (
         <div
           key={r.id}
           style={{

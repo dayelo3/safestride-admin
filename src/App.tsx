@@ -4,9 +4,7 @@ import AuthGate from "./components/auth/AuthGate";
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 import Dashboard from "./pages/Dashboard";
-import RoutesMap from "./pages/RoutesMap";
-import UserManagement from "./pages/UserManagement";
-import SystemSettings from "./pages/SystemSettings";
+import AuditLogs from "./pages/AuditLogs";
 
 function App() {
   const [activePage, setActivePage] = useState("dashboard");
@@ -20,9 +18,7 @@ function App() {
           <Topbar />
 
           {activePage === "dashboard" && <Dashboard />}
-          {activePage === "routes" && <RoutesMap />}
-          {activePage === "users" && <UserManagement />}
-          {activePage === "settings" && <SystemSettings />}
+          {activePage === "audit" && <AuditLogs />}
         </main>
       </div>
     </AuthGate>

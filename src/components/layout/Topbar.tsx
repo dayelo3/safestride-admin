@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronDown, LogOut, Search } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Search, X } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
+import { useSearch } from "../../lib/SearchContext";
+import { signOutAdmin } from "../../lib/auth";
 
 
 type Status = "checking" | "live" | "offline";
@@ -12,12 +14,15 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 
+const handleSignOut = () => signOutAdmin();
+
 function Topbar() {
   const [status, setStatus] = useState<Status>("checking");
   const [name, setName] = useState("");
   const [role, setRole] = useState("System Admin");
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { query, setQuery } = useSearch();
 
   // SYSTEM STATUS: ping Supabase every 30s and on connection changes
   useEffect(() => {
@@ -96,14 +101,29 @@ function Topbar() {
     .join("");
 
   const handleSignOut = async () => {
-    await supabase?.auth.signOut(); // AuthGate should show the login again
+    await supabase?.auth.signOut();
   };
 
   return (
     <header className="topbar">
       <div className="search">
         <Search size={18} />
-        <input type="text" placeholder="Search users, reports, incidents..." />
+        <input
+          type="text"
+          placeholder="Search reviews by ID, rating or date..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+        />
+        {query && (
+          <button
+            className="search-clear"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+          >
+            <X size={14} />
+          </button>
+        )}
       </div>
 
       <div className="topbar-right">
