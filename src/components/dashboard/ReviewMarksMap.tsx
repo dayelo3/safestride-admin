@@ -11,7 +11,11 @@ type MarkRow = {
 const CELL_SIZE_DEG = 0.0005; // same grid as backend/pieces.js
 
 // Tags drawn green. Everything else is drawn red. Keep in sync with ConditionsMap.
-const GOOD_TAGS = ["clean", "low_traffic", "well_lit"];
+// Tags drawn red. Everything else is drawn green. Keep in sync with backend/helpers/summary.js.
+const WARNING_TAGS = [
+  "heavy_traffic", "many_intersections", "dusty_dirty", "stray_dogs",
+  "no_sidewalk", "uneven_road", "partially_lit", "poorly_lit", "no_lights",
+];
 
 const labelOf = (tag: string) => tag.replace(/_/g, " ");
 
@@ -83,7 +87,7 @@ function ReviewMarksMap({ reviewId }: ReviewMarksMapProps) {
 
     layer.clearLayers();
 
-    const color = GOOD_TAGS.includes(selectedTag) ? "#22c55e" : "#ef4444";
+        const color = WARNING_TAGS.includes(selectedTag) ? "#ef4444" : "#22c55e";   // CHANGED
 
     marks
       .filter((m) => m.tag_key === selectedTag)
